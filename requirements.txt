@@ -7,4 +7,4 @@
 homeassistant==2026.10.2
 
 # need to specify this or HA won't start up correctly
-bleak==3.0.2
+bleak==3.1.0

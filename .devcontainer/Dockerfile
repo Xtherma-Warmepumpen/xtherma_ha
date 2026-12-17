@@ -32,8 +32,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     npm \
     && rm -rf /var/lib/apt/lists/*
 
-RUN npm install -g opencode-ai
-
 ARG REMOTE_USER=vscode
 ARG REMOTE_UID=1200
 ARG REMOTE_GID=1200
@@ -44,14 +42,18 @@ RUN groupadd --gid $REMOTE_GID $REMOTE_USER \
 
 RUN pip install --no-cache-dir uv
 
+ENV HOME=/home/$REMOTE_USER
+
 USER $REMOTE_USER
-WORKDIR /home/$REMOTE_USER
 
-RUN mkdir -p /home/$REMOTE_USER/.local/share
-RUN mkdir -p /home/$REMOTE_USER/.local/state
-RUN mkdir -p /home/$REMOTE_USER/.config
+ENV NPM_CONFIG_PREFIX=/home/vscode/.npm-global
+ENV PATH="/home/vscode/.npm-global/bin:${PATH}"
+RUN npm install -g @opencode/cli
+RUN echo host.docker.internal | tee $HOME/.local.modelserver
 
-RUN echo host.docker.internal | tee /home/$REMOTE_USER/.local.modelserver
+# Ensure git is safe for the workspace to avoid permission issues in devcontainers
+RUN git config --global --add safe.directory /workspaces/*
 
-RUN uv venv /home/vscode/.venvs/homeassistant --python /usr/local/bin/python
-
+RUN uv venv /home/$REMOTE_USER/.venvs/homeassistant --python /usr/local/bin/python
+ENV VIRTUAL_ENV=/home/$REMOTE_USER/.venvs/homeassistant
+ENV PATH="$VIRTUAL_ENV/bin:$PATH"
