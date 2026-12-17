@@ -10,6 +10,12 @@ refreshed via ``tests/fixtures/update.sh``) and diffs it against
 - the quantity table (``pytherma.quantities.QUANTITY_BY_KEY``) and
 - the REST bindings (``pytherma.bindings.REST_BINDINGS``).
 
+Captures are auto-detected: v1 payloads carry ``telemetry``/``settings``
+sections, v2 ``/values`` payloads carry ``items`` (key-set + unit drift;
+v2 values are display-unit so no factor comparison applies). A global
+``/settings`` catalog cross-check would need the ``settings:read`` scope
+the integration deliberately does not require; not implemented.
+
 Modbus-side drift is intentionally not checked: holding registers always
 answer, so an unsupported address is indistinguishable from a zero value.
 
@@ -17,8 +23,10 @@ Exit codes: 0 = no drift, 1 = drift found, 2 = capture/usage error.
 
 Usage (from the repository root, in the HA venv)::
 
-    python scripts/check-register-drift.py                  # captured fixture
+    python scripts/check-register-drift.py                  # both captured fixtures (v1 + v2)
     python scripts/check-register-drift.py --fixture F.json # other capture
+    python scripts/check-register-drift.py \
+        --fixture tests/fixtures/rest_v2_response.json      # v2 capture
     API_KEY=... SERIAL_NO=... python scripts/check-register-drift.py --live
 """
 
@@ -42,6 +50,7 @@ from custom_components.xtherma_fp.pytherma.bindings import (
 from custom_components.xtherma_fp.pytherma.quantities import QUANTITY_BY_KEY
 
 DEFAULT_FIXTURE = REPO_ROOT / "tests" / "fixtures" / "rest_response.json"
+DEFAULT_FIXTURE_V2 = REPO_ROOT / "tests" / "fixtures" / "rest_v2_response.json"
 
 
 def _fetch_live(
@@ -62,14 +71,47 @@ def _fetch_live(
 
 
 def _api_entries(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """Collect the ``telemetry`` + ``settings`` entries of a response by key."""
+    """Collect the served entries of a v1 or v2 capture by key.
+
+    v1: ``telemetry`` + ``settings`` sections; v2 ``/values``: ``items``
+    (duplicate keys tolerated: an entry with a value always wins over a
+    valueless twin of the same key — the value on the device comes from
+    the one carrying it). A key served only as a valueless entry still
+    counts as served for key-set drift; it surfaces in its own report
+    section.
+    """
+    sections: tuple[str, ...] = (
+        ("items",)
+        if isinstance(payload.get("items"), list)
+        else ("telemetry", "settings")
+    )
     entries: dict[str, dict[str, Any]] = {}
-    for section in ("telemetry", "settings"):
+    for section in sections:
         for entry in payload.get(section) or []:
             key = entry.get("key")
-            if key:
+            if not key:
+                continue
+            previous = entries.get(key)
+            if previous is None or (
+                previous.get("value") is None and entry.get("value") is not None
+            ):
                 entries[key] = entry
     return entries
+
+
+def _valueless_only(entries: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """Keys served only as valueless entries, mapped to their qualifier.
+
+    Shape-agnostic: ``value: null`` is the qualifier under every wire
+    shape (v1, supported-shape v2, availability-shape v2); the
+    qualifier itself (``availability`` / ``unsupported_reason``) is
+    reported when the capture carries one.
+    """
+    return {
+        key: entry.get("availability", entry.get("unsupported_reason"))
+        for key, entry in entries.items()
+        if entry.get("value") is None
+    }
 
 
 def _drift_sections(
@@ -124,19 +166,57 @@ def _drift_sections(
     return sections
 
 
+def _report_capture(label: str, payload: dict[str, Any]) -> bool | None:
+    """Print one capture's drift report; True/False = drift, None = unusable."""
+    entries = _api_entries(payload)
+    if not entries:
+        print(f"{label}: capture contains no telemetry/settings/items entries")
+        return None
+    sections = _drift_sections(entries)
+    drift = any(items for _, items in sections)
+    valueless = _valueless_only(entries)
+    print(
+        f"\n=== {label} ==="
+        f"\ncapture: {len(entries)} API keys "
+        f"({len(entries) - len(valueless)} with value, "
+        f"{len(valueless)} served valueless only), "
+        f"quantities: {len(QUANTITY_BY_KEY)}, "
+        f"REST bindings: {len(REST_BINDINGS)}"
+    )
+    for title, items in sections:
+        if not items:
+            continue
+        print(f"\n{title}:")
+        for item in items:
+            print(f"  {item}")
+    if valueless:
+        # not drift: the device just doesn't serve these keys yet (e.g. a
+        # newer controller software level); their presence in the capture is
+        # the point — it shows what a firmware update would unlock
+        print("\nserved valueless only (key: qualifier):")
+        for key in sorted(valueless):
+            print(f"  {key}: {valueless[key]!r}")
+    print(f"{label}: {'DRIFT DETECTED' if drift else 'no drift detected'}")
+    return drift
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the drift check and print a report."""
     parser = argparse.ArgumentParser(
         description=(
             "Detect drift between the Fernportal REST API and the register "
-            "map / REST key set."
+            "map / REST key set. Without --fixture/--live both captured "
+            "fixtures (v1 + v2) are checked."
         )
     )
     parser.add_argument(
         "--fixture",
         type=Path,
-        default=DEFAULT_FIXTURE,
-        help="captured REST response JSON (default: %(default)s)",
+        default=None,
+        help=(
+            "check only this captured REST response JSON "
+            f"(default: {DEFAULT_FIXTURE.name} + {DEFAULT_FIXTURE_V2.name})"
+        ),
     )
     parser.add_argument(
         "--live",
@@ -151,35 +231,37 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--serial", default=os.environ.get("SERIAL_NO", ""))
     args = parser.parse_args(argv)
 
+    captures: list[tuple[str, dict[str, Any]]] = []
     if args.live:
         if not (args.api_key and args.serial):
             print("live mode requires API_KEY/SERIAL_NO (or --api-key/--serial)")
             return 2
-        payload = _fetch_live(args.url or FERNPORTAL_URL, args.api_key, args.serial)
-    else:
+        captures.append(
+            ("live", _fetch_live(args.url or FERNPORTAL_URL, args.api_key, args.serial))
+        )
+    elif args.fixture is not None:
         if not args.fixture.is_file():
             print(f"fixture not found: {args.fixture}")
             return 2
-        payload = json.loads(args.fixture.read_text(encoding="utf-8"))
+        captures.append(
+            (str(args.fixture), json.loads(args.fixture.read_text(encoding="utf-8")))
+        )
+    else:
+        # default: both captured transports, so a stale/unchecked v2 capture
+        # can never drift silently next to a checked v1 one
+        captures.extend(
+            (str(fixture), json.loads(fixture.read_text(encoding="utf-8")))
+            for fixture in (DEFAULT_FIXTURE, DEFAULT_FIXTURE_V2)
+            if fixture.is_file()
+        )
+        if not captures:
+            print(f"no fixtures found ({DEFAULT_FIXTURE}, {DEFAULT_FIXTURE_V2})")
+            return 2
 
-    entries = _api_entries(payload)
-    if not entries:
-        print("capture contains no telemetry/settings entries")
+    results = [_report_capture(label, payload) for label, payload in captures]
+    if all(result is None for result in results):
         return 2
-
-    sections = _drift_sections(entries)
-    drift = any(items for _, items in sections)
-    print(
-        f"capture: {len(entries)} API keys, "
-        f"quantities: {len(QUANTITY_BY_KEY)}, "
-        f"REST bindings: {len(REST_BINDINGS)}"
-    )
-    for title, items in sections:
-        if not items:
-            continue
-        print(f"\n{title}:")
-        for item in items:
-            print(f"  {item}")
+    drift = any(result for result in results if result is not None)
     print("\nDRIFT DETECTED" if drift else "\nno drift detected")
     return 1 if drift else 0
 
