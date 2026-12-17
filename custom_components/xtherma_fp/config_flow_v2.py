@@ -255,19 +255,25 @@ async def device_step_placeholders(
     translations = await async_get_translations(
         hass, hass.config.language, "config", {DOMAIN}
     )
-    base = f"component.{DOMAIN}.config.warning"
+    # hassfest allows only step/error/abort/progress under config, so these
+    # pre-warn strings live under error with a warning_ prefix; the block
+    # breaks are code-side because translation values must not carry
+    # leading/trailing whitespace
+    base = f"component.{DOMAIN}.config.error"
 
     warning = ""
     credential = (me or {}).get(KEY_CREDENTIAL)
     credential = credential if isinstance(credential, dict) else {}
     expires_at = credential.get(KEY_EXPIRES_AT)
     if credential.get(KEY_STATUS) == KEY_STATUS_GRACE:
-        warning = translations.get(f"{base}.grace", "")
+        text = translations.get(f"{base}.warning_grace", "")
+        warning = f"\n\n{text}" if text else ""
     elif (
         isinstance(expires_at, (int, float))
         and expires_at - time.time() * 1000 < _EXPIRY_WARN_MS
     ):
-        warning = translations.get(f"{base}.expiring", "")
+        text = translations.get(f"{base}.warning_expiring", "")
+        warning = f"\n\n{text}" if text else ""
 
     blocked = [
         f"{device.get(CONF_SERIAL_NUMBER)} ({device.get(KEY_BLOCKED)})"
@@ -277,7 +283,7 @@ async def device_step_placeholders(
     blocked_text = ""
     if blocked:
         prefix = translations.get(
-            f"{base}.blocked_prefix", "Not selectable (blocked): "
+            f"{base}.warning_blocked_prefix", "Not selectable (blocked):"
         )
-        blocked_text = f"\n\n{prefix}{', '.join(blocked)}"
+        blocked_text = f"\n\n{prefix} {', '.join(blocked)}"
     return {"warning": warning, "blocked": blocked_text}

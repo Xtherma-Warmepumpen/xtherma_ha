@@ -94,17 +94,15 @@
       "device_not_found": "Device not found — the serial does not exist or is hidden from this key.",
       "device_blocked_consent": "Device blocked: the privacy consent has not been granted in Fernportal.",
       "device_blocked_privacy": "Device blocked: privacy mode is active on the device.",
-      "unknown": "Unknown Error"
+      "unknown": "Unknown Error",
+      "warning_blocked_prefix": "Not selectable (blocked):",
+      "warning_expiring": "Warning: this key expires soon — rotate it in Fernportal (Profil → API-Zugänge).",
+      "warning_grace": "Warning: this key is in the rotation grace period and will stop working soon — rotate it in Fernportal (Profil → API-Zugänge)."
     },
     "abort": {
       "reconfigure_successful": "Reconfigure successful.",
       "reauth_successful": "Re-authentication successful.",
       "already_configured": "Device using the same serial number or connection parameters is already configured."
-    },
-    "warning": {
-      "grace": "\n\nWarning: this key is in the rotation grace period and will stop working soon — rotate it in Fernportal (Profil → API-Zugänge).",
-      "expiring": "\n\nWarning: this key expires soon — rotate it in Fernportal (Profil → API-Zugänge).",
-      "blocked_prefix": "Not selectable (blocked): "
     }
   },
   "selector": {

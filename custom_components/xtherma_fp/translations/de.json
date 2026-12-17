@@ -94,17 +94,15 @@
       "device_not_found": "Gerät nicht gefunden — die Seriennummer existiert nicht oder ist für diesen Key verborgen.",
       "device_blocked_consent": "Gerät blockiert: die Datenschutzzustimmung wurde im Fernportal nicht erteilt.",
       "device_blocked_privacy": "Gerät blockiert: der Datenschutzmodus ist am Gerät aktiv.",
-      "unknown": "Unbekannter Fehler"
+      "unknown": "Unbekannter Fehler",
+      "warning_blocked_prefix": "Nicht wählbar (blockiert):",
+      "warning_expiring": "Warnung: dieser Key läuft bald ab — rotieren Sie ihn im Fernportal (Profil → API-Zugänge).",
+      "warning_grace": "Warnung: dieser Key befindet sich in der Rotations-Übergangsfrist und funktioniert bald nicht mehr — rotieren Sie ihn im Fernportal (Profil → API-Zugänge)."
     },
     "abort": {
       "reconfigure_successful": "Neukonfiguration erfolgreich.",
       "reauth_successful": "Erneute Anmeldung erfolgreich.",
       "already_configured": "Ein Gerät mit derselben Seriennummer oder denselben Verbindungsparametern ist bereits konfiguriert."
-    },
-    "warning": {
-      "grace": "\n\nWarnung: dieser Key befindet sich in der Rotations-Übergangsfrist und funktioniert bald nicht mehr — rotieren Sie ihn im Fernportal (Profil → API-Zugänge).",
-      "expiring": "\n\nWarnung: dieser Key läuft bald ab — rotieren Sie ihn im Fernportal (Profil → API-Zugänge).",
-      "blocked_prefix": "Nicht wählbar (blockiert): "
     }
   },
   "selector": {
