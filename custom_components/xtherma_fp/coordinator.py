@@ -9,7 +9,11 @@ from datetime import timedelta
 from typing import TYPE_CHECKING, cast
 
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import (
+    ConfigEntryAuthFailed,
+    HomeAssistantError,
+)
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.entity import Entity, EntityDescription
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -27,7 +31,12 @@ from .xtherma_client_common import (
     XthermaClient,
     XthermaReadOnlyError,
     XthermaRestApiError,
+    XthermaRestAuthError,
+    XthermaRestBlockedError,
     XthermaRestBusyError,
+    XthermaRestDurableForbiddenError,
+    XthermaRestRateLimitedError,
+    XthermaRestScopeError,
     XthermaTimeoutError,
 )
 
@@ -78,6 +87,12 @@ def _error_code(err: Exception) -> dict[str, str]:
 _READ_ERROR_RULES: tuple[_ErrorRule, ...] = (
     _ErrorRule(XthermaModbusBusyError, "modbus_read_busy_error"),
     _ErrorRule(XthermaRestBusyError, "rest_read_busy_error"),
+    # Xtherma Fernportal API v2 taxonomy: blocked is actionable in the
+    # portal, scope is a bare failure (never reauth, never a repair issue); the
+    # auth / rate-limit / durable-403 classes need side effects and are
+    # handled as explicit except branches in _async_update_data instead.
+    _ErrorRule(XthermaRestBlockedError, "device_blocked_error"),
+    _ErrorRule(XthermaRestScopeError, "insufficient_scope_error"),
     _ErrorRule(XthermaTimeoutError, "timeout_error"),
     _ErrorRule(XthermaNotConnectedError, "not_connected_error"),
     _ErrorRule(XthermaRestApiError, "rest_api_error", _error_code),
@@ -166,6 +181,46 @@ class XthermaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, int | float]]
                 err,
             )
             return self.data
+        except XthermaRestAuthError as err:
+            # stop polling now: the coordinator does not
+            # reschedule after ConfigEntryAuthFailed, so the portal's
+            # failed-attempt budget (10 in 15 min -> lockout) is never spent
+            # by a retry loop; HA offers a new key via reauth (runtime) or
+            # fails setup with the reauth notification (first refresh)
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN,
+                translation_key="rest_auth_error",
+                translation_placeholders={"code": err.code},
+            ) from err
+        except XthermaRestRateLimitedError as err:
+            # a 429 is never a credential problem;
+            # the no-retry window rides the core-native UpdateFailed
+            # retry_after, clamped to the quota-safe base interval
+            retry_after: float | None = None
+            if err.retry_after_s is not None:
+                retry_after = max(
+                    float(err.retry_after_s),
+                    self._client.update_interval().total_seconds(),
+                )
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key=(
+                    "rest_locked_out_error"
+                    if err.locked_out
+                    else "rest_rate_limited_error"
+                ),
+                retry_after=retry_after,
+            ) from err
+        except XthermaRestDurableForbiddenError as err:
+            # durable 403 states: UpdateFailed alone would
+            # retry forever in silence, so raise an actionable repair issue
+            # too (dismissed when a poll recovers)
+            self._async_create_repair_issue(err.code)
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="rest_forbidden_error",
+                translation_placeholders={"code": err.code},
+            ) from err
         except Exception as err:
             rule = _match_error(err, _READ_ERROR_RULES) or _GENERAL_READ_ERROR
             raise UpdateFailed(
@@ -175,6 +230,7 @@ class XthermaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, int | float]]
                     rule.extra_placeholders(err) if rule.extra_placeholders else {}
                 ),
             ) from err
+        self._async_dismiss_repair_issues()
         _LOGGER.debug(
             "coordinator processed %d/%d values",
             len(result),
@@ -185,6 +241,39 @@ class XthermaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, int | float]]
     def get_entity_descriptions(self) -> list[EntityDescription]:
         """Get all entity descriptions."""
         return self._client.get_entity_descriptions()
+
+    def _async_create_repair_issue(self, code: str) -> None:
+        """Raise (or keep) the per-code repair issue for a durable 403.
+
+        Called on every durable-403 poll; ``async_create_issue`` is
+        idempotent, so re-raising the same code does not duplicate.
+        """
+        if self.config_entry is None:
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            f"{self.config_entry.entry_id}-{code}",
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=code,
+        )
+
+    def _async_dismiss_repair_issues(self) -> None:
+        """Dismiss durable-403 repair issues for this entry.
+
+        Sweeps the closed ``XthermaRestDurableForbiddenError.CODES`` set (the
+        same one the client dispatches on) on every successful poll rather
+        than only instance-tracked ids, so an issue raised by a previous
+        coordinator instance (reload, setup retry) cannot outlive recovery.
+        Deleting absent ids is a documented no-op.
+        """
+        if self.config_entry is None:
+            return
+        for code in XthermaRestDurableForbiddenError.CODES:
+            ir.async_delete_issue(
+                self.hass, DOMAIN, f"{self.config_entry.entry_id}-{code}"
+            )
 
     def _purge_expired_writes(self) -> None:
         """Drop pending writes whose hold and throttle windows both passed.
@@ -285,6 +374,16 @@ class XthermaDataUpdateCoordinator(DataUpdateCoordinator[dict[str, int | float]]
             return None
         value = self.data.get(key)
         if value is None:
-            msg = f"Missing data in coordinator key={key}"
-            _LOGGER.warning(msg)
+            reason = self._client.unavailable_reasons().get(key)
+            if reason is not None:
+                # device declared this key unavailable on the last poll:
+                # expected, debug-only — the warning stays a pure
+                # drift/contract-violation signal
+                _LOGGER.debug(
+                    'Device declares key="%s" unavailable availability="%s"',
+                    key,
+                    reason,
+                )
+            else:
+                _LOGGER.warning("Missing data in coordinator key=%s", key)
         return value

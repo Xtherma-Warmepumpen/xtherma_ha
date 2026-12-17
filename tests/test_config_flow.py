@@ -1,6 +1,5 @@
 """Test config flow."""
 
-import asyncio
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING, cast
 from unittest.mock import patch
@@ -31,7 +30,6 @@ from custom_components.xtherma_fp.const import (
     CONF_CONNECTION_RESTAPI,
     CONF_DETECT_EMPTY_MODBUS_DATA,
     CONF_SERIAL_NUMBER,
-    FERNPORTAL_URL,
 )
 from custom_components.xtherma_fp.pytherma.exceptions import (
     XthermaNotConnectedError,
@@ -52,7 +50,7 @@ from tests.const import (
     MOCK_NAME,
     MOCK_SERIAL_NUMBER,
 )
-from tests.helpers import load_mock_data, provide_modbus_data, provide_rest_data
+from tests.helpers import provide_modbus_data, provide_rest_data
 
 if TYPE_CHECKING:
     from custom_components.xtherma_fp.coordinator import XthermaDataUpdateCoordinator
@@ -81,180 +79,6 @@ def _temporary_unit_factory(hass, params, address):
     patched ``XthermaClientModbus.connect`` before any data is read.
     """
     return _temporary_unit_context(FakeUnit())
-
-
-async def test_config_common_bad_arguments(hass):
-    """Test giving bad config dat to REST API config flow."""
-    result = await hass.config_entries.flow.async_init(
-        "xtherma_fp",
-        context={"source": SOURCE_USER},
-    )
-
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == SOURCE_USER
-
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        user_input={
-            CONF_NAME: MOCK_NAME,
-            CONF_SERIAL_NUMBER: "SerialNumbersMustBeginWithFP",
-            CONF_CONNECTION: CONF_CONNECTION_RESTAPI,
-        },
-    )
-
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == SOURCE_USER
-    assert result["errors"] == {"base": "bad_arguments"}
-
-
-async def test_rest_api_good_serial_number(hass, aioclient_mock):
-    """Test giving an valid data to REST API config flow."""
-    mock_data = load_mock_data("rest_response.json")
-    aioclient_mock.get(
-        f"{FERNPORTAL_URL}/{MOCK_SERIAL_NUMBER}",
-        json=mock_data,
-    )
-
-    result = await hass.config_entries.flow.async_init(
-        "xtherma_fp",
-        context={"source": SOURCE_USER},
-    )
-
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == SOURCE_USER
-
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        user_input={
-            CONF_CONNECTION: CONF_CONNECTION_RESTAPI,
-            CONF_NAME: MOCK_NAME,
-            CONF_SERIAL_NUMBER: MOCK_SERIAL_NUMBER,
-        },
-    )
-
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "rest_api"
-
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        user_input={CONF_API_KEY: MOCK_API_KEY},
-    )
-
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-
-
-async def test_rest_error_404(hass, aioclient_mock):
-    """Test forcing network errors to REST API config flow."""
-    mock_data = load_mock_data("rest_response.json")
-    aioclient_mock.get(
-        f"{FERNPORTAL_URL}/{MOCK_SERIAL_NUMBER}",
-        json=mock_data,
-        status=404,
-    )
-
-    result = await hass.config_entries.flow.async_init(
-        "xtherma_fp",
-        context={"source": SOURCE_USER},
-    )
-
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == SOURCE_USER
-
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        user_input={
-            CONF_CONNECTION: CONF_CONNECTION_RESTAPI,
-            CONF_NAME: MOCK_NAME,
-            CONF_SERIAL_NUMBER: MOCK_SERIAL_NUMBER,
-        },
-    )
-
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "rest_api"
-
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        user_input={CONF_API_KEY: MOCK_API_KEY},
-    )
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "rest_api"
-    # R-4: XthermaRestApiError derives from the unified XthermaError
-    # base, so a 404 maps to cannot_connect instead of unknown
-    assert result["errors"] == {"base": "cannot_connect"}
-
-
-async def test_rest_error_429(hass, aioclient_mock):
-    """Test forcing network errors to REST API config flow."""
-    mock_data = load_mock_data("rest_response.json")
-    aioclient_mock.get(
-        f"{FERNPORTAL_URL}/{MOCK_SERIAL_NUMBER}",
-        json=mock_data,
-        status=429,
-    )
-
-    result = await hass.config_entries.flow.async_init(
-        "xtherma_fp",
-        context={"source": SOURCE_USER},
-    )
-
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == SOURCE_USER
-
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        user_input={
-            CONF_CONNECTION: CONF_CONNECTION_RESTAPI,
-            CONF_NAME: MOCK_NAME,
-            CONF_SERIAL_NUMBER: MOCK_SERIAL_NUMBER,
-        },
-    )
-
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "rest_api"
-
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        user_input={CONF_API_KEY: MOCK_API_KEY},
-    )
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "rest_api"
-    assert result["errors"] == {"base": "rate_limit"}
-
-
-async def test_rest_error_timeout(hass, aioclient_mock):
-    """Test forcing network errors to REST API config flow."""
-    aioclient_mock.get(
-        f"{FERNPORTAL_URL}/{MOCK_SERIAL_NUMBER}",
-        exc=asyncio.exceptions.TimeoutError,
-    )
-
-    result = await hass.config_entries.flow.async_init(
-        "xtherma_fp",
-        context={"source": SOURCE_USER},
-    )
-
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == SOURCE_USER
-
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        user_input={
-            CONF_CONNECTION: CONF_CONNECTION_RESTAPI,
-            CONF_NAME: MOCK_NAME,
-            CONF_SERIAL_NUMBER: MOCK_SERIAL_NUMBER,
-        },
-    )
-
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "rest_api"
-
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        user_input={CONF_API_KEY: MOCK_API_KEY},
-    )
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "rest_api"
-    assert result["errors"] == {"base": "timeout"}
 
 
 @pytest.mark.parametrize("mock_rest_api_client", provide_rest_data(), indirect=True)

@@ -1,0 +1,767 @@
+{
+  "serial_number": "FP-04-123456",
+  "is_online": true,
+  "unknown_keys": [],
+  "items": [
+    {
+      "key": "001",
+      "value": 1,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "002",
+      "value": 4,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "003",
+      "value": 0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "310",
+      "value": 1,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "311",
+      "value": -9,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "312",
+      "value": 14,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "315",
+      "value": 32,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "316",
+      "value": 22,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "320",
+      "value": 29,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "350",
+      "value": 0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "351",
+      "value": 28,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "352",
+      "value": 35,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "355",
+      "value": 25,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "356",
+      "value": 20,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "360",
+      "value": 20,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "410",
+      "value": 0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "411",
+      "value": -9,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "412",
+      "value": 18,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "415",
+      "value": 35,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "416",
+      "value": 25,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "420",
+      "value": 35,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "450",
+      "value": 1,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "451",
+      "value": 33,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "452",
+      "value": 33,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "455",
+      "value": 29,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "456",
+      "value": 20,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "460",
+      "value": 20,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "501",
+      "value": 50,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "522",
+      "value": 45,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "811",
+      "value": 5,
+      "unit": "K",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "812",
+      "value": 10,
+      "unit": "K",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "813",
+      "value": 0,
+      "unit": "K",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "815",
+      "value": 0,
+      "unit": "K",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "816",
+      "value": null,
+      "unit": "K",
+      "availability": "hardware",
+      "pending": false,
+      "observed_at": null
+    },
+    {
+      "key": "817",
+      "value": null,
+      "unit": "K",
+      "availability": "hardware",
+      "pending": false,
+      "observed_at": null
+    },
+    {
+      "key": "818",
+      "value": null,
+      "unit": "K",
+      "availability": "hardware",
+      "pending": false,
+      "observed_at": null
+    },
+    {
+      "key": "14a",
+      "value": 0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "c1_target",
+      "value": 20.0,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "c2_target",
+      "value": 20.0,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "c_target",
+      "value": 20.0,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "controller_v",
+      "value": 2.43,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_backup3_in_h",
+      "value": 0.0,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_backup3_in_hw",
+      "value": 0.0,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_backup3_out_h",
+      "value": 0.0,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_backup3_out_hw",
+      "value": 0.0,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_backup6_in_h",
+      "value": 0.0,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_backup6_in_hw",
+      "value": 0.0,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_backup6_out_h",
+      "value": 0.0,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_backup6_out_hw",
+      "value": 0.0,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_hp_in_c",
+      "value": 0.0,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_hp_in_h",
+      "value": 2.44,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_hp_in_hw",
+      "value": 1.19,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_hp_out_c",
+      "value": 0.0,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_hp_out_h",
+      "value": 14.28,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "day_hp_out_hw",
+      "value": 3.98,
+      "unit": "kWh",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "efficiency_hp",
+      "value": 0.0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "efficiency_total",
+      "value": 0.0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "error_1",
+      "value": 0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "error_2",
+      "value": 1,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "evu",
+      "value": 0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "h1_target",
+      "value": 22.9,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "h2_target",
+      "value": 35.0,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "h_target",
+      "value": 22.9,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "hw_now",
+      "value": 0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "hw_target",
+      "value": 50,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "in_backup",
+      "value": 0,
+      "unit": "W",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "in_hp",
+      "value": 0,
+      "unit": "W",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "in_hp_kw",
+      "value": 0,
+      "unit": "kW",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "in_total",
+      "value": 0.0,
+      "unit": "kW",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "ld1",
+      "value": 5,
+      "unit": "rpm",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "ld2",
+      "value": null,
+      "unit": "rpm",
+      "availability": "hardware",
+      "pending": false,
+      "observed_at": null
+    },
+    {
+      "key": "mode",
+      "value": 3,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "out_backup",
+      "value": 0,
+      "unit": "kW",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "out_hp",
+      "value": 0,
+      "unit": "W",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "out_hp_kw",
+      "value": 0,
+      "unit": "kW",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "pk",
+      "value": 0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "pk1",
+      "value": 0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "pk2",
+      "value": 0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "pkl",
+      "value": 0.0,
+      "unit": "%",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "pww",
+      "value": 1,
+      "unit": "%",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "sg",
+      "value": 0,
+      "unit": null,
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "ta",
+      "value": 13.5,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "ta1",
+      "value": 12.0,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "ta24",
+      "value": 11.8,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "ta4",
+      "value": 12.1,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "ta8",
+      "value": 10.9,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "tk",
+      "value": 32.5,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "tk1",
+      "value": 30.1,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "tk2",
+      "value": null,
+      "unit": "°C",
+      "availability": "missing",
+      "pending": false,
+      "observed_at": null
+    },
+    {
+      "key": "tr",
+      "value": 21.9,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "trl",
+      "value": 26.7,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "tvl",
+      "value": 26.1,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "tw",
+      "value": 51.5,
+      "unit": "°C",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "v",
+      "value": 0.0,
+      "unit": "l/min",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    },
+    {
+      "key": "vf",
+      "value": 0,
+      "unit": "Hz",
+      "availability": "available",
+      "pending": false,
+      "observed_at": 1761800000000
+    }
+  ]
+}

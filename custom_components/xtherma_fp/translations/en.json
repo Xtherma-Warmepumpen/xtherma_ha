@@ -5,19 +5,26 @@
       "user": {
         "data": {
           "connection": "Which connection to create?",
-          "serial_number": "Serial number (Fernportal module)",
           "name": "Name of integration entry"
         }
       },
       "rest_api": {
-        "description": "Provide credentials to access Fernportal",
+        "description": "Create an API key in Fernportal (Profil → API-Zugänge) and paste it here. The key needs the scope devices:read.",
         "data": {
-          "api_key": "API Token"
+          "api_key": "API key (xth_…)"
+        }
+      },
+      "rest_device": {
+        "title": "Select heat pump",
+        "description": "Select the heat pump this entry reads from Fernportal.{warning}{blocked}",
+        "data": {
+          "serial_number": "Device"
         }
       },
       "modbus_tcp": {
         "description": "Connection to Modbus/TCP",
         "data": {
+          "serial_number": "Serial number (Fernportal module)",
           "host": "IP address",
           "port": "port number",
           "address": "modbus address"
@@ -28,7 +35,8 @@
         "description": "Reconfigure connection to Xtherma device",
         "data": {
           "serial_number": "Serial number (Fernportal module)",
-          "connection": "Connection type:"
+          "connection": "Connection type:",
+          "rest_api_version": "Fernportal API version"
         }
       },
       "reconfigure_rest_api": {
@@ -36,6 +44,20 @@
         "description": "Reconfigure connection using REST API",
         "data": {
           "api_key": "API Token"
+        }
+      },
+      "reconfigure_rest_v2": {
+        "title": "Reconfigure Fernportal API v2",
+        "description": "Enter the API key created in Fernportal (Profil → API-Zugänge). It is validated before anything changes.",
+        "data": {
+          "api_key": "API key (xth_…)"
+        }
+      },
+      "reconfigure_rest_device": {
+        "title": "Select heat pump",
+        "description": "Select the heat pump this entry reads from Fernportal.{warning}{blocked}",
+        "data": {
+          "serial_number": "Device"
         }
       },
       "reconfigure_modbus_tcp": {
@@ -46,6 +68,13 @@
           "port": "port number",
           "address": "modbus address"
         }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Fernportal access",
+        "description": "The API key stopped working (expired, rotated or revoked). Paste the current key from Fernportal (Profil → API-Zugänge) to resume.",
+        "data": {
+          "api_key": "API key (xth_…)"
+        }
       }
     },
     "error": {
@@ -54,10 +83,25 @@
       "timeout": "No response",
       "cannot_connect": "Could not connect to Fernportal",
       "cannot_connect_modbus": "Anmeldung am Modbus Server nicht möglich",
-      "unknown": "Unknown Error"
+      "invalid_key_format": "Invalid API key format — expected xth_xxxxxxxxxxxx_… (a Fernportal API key, not the legacy token)",
+      "invalid_credentials": "API key rejected — check the key or create a new one in Fernportal.",
+      "key_dead": "The API key is expired or revoked. Create or rotate it in Fernportal (Profil → API-Zugänge).",
+      "twofa_required": "Enable 2FA in your Fernportal profile to allow API access.",
+      "api_access_disabled": "This account lacks the API v2 permission (Fernportal: Profil → API-Zugänge).",
+      "ip_not_allowed": "This HA host's IP address is not in the key's IP allowlist.",
+      "insufficient_scope": "The API key needs the scope devices:read — create a new key with that scope.",
+      "no_devices": "The API key sees no devices — check the device selection in Fernportal.",
+      "device_not_found": "Device not found — the serial does not exist or is hidden from this key.",
+      "device_blocked_consent": "Device blocked: the privacy consent has not been granted in Fernportal.",
+      "device_blocked_privacy": "Device blocked: privacy mode is active on the device.",
+      "unknown": "Unknown Error",
+      "warning_blocked_prefix": "Not selectable (blocked):",
+      "warning_expiring": "Warning: this key expires soon — rotate it in Fernportal (Profil → API-Zugänge).",
+      "warning_grace": "Warning: this key is in the rotation grace period and will stop working soon — rotate it in Fernportal (Profil → API-Zugänge)."
     },
     "abort": {
       "reconfigure_successful": "Reconfigure successful.",
+      "reauth_successful": "Re-authentication successful.",
       "already_configured": "Device using the same serial number or connection parameters is already configured."
     }
   },
@@ -66,6 +110,12 @@
       "options": {
         "rest_api": "Fernportal REST API - cloud",
         "modbus_tcp": "Modbus TCP - local"
+      }
+    },
+    "rest_api_version": {
+      "options": {
+        "1": "legacy (v1)",
+        "2": "New API (v2)"
       }
     }
   },
@@ -439,11 +489,43 @@
     "rest_read_busy_error": {
       "message": "Read data too frequently."
     },
+    "rest_auth_error": {
+      "message": "The API key was rejected ({code}). Create a new key in Fernportal and enter it via reconfigure."
+    },
+    "rest_rate_limited_error": {
+      "message": "Too many requests; the API rate limit is exhausted. Retrying automatically."
+    },
+    "rest_locked_out_error": {
+      "message": "Too many failed access attempts; access is temporarily locked out. Check the API key via reconfigure."
+    },
+    "device_blocked_error": {
+      "message": "Device access is blocked in Fernportal (consent or privacy mode). Enable data sharing for this device in your portal account."
+    },
+    "rest_forbidden_error": {
+      "message": "API access forbidden ({code}). See the repair issue for details."
+    },
+    "insufficient_scope_error": {
+      "message": "The API key lacks the required scope (devices:read) for this device."
+    },
     "not_connected_error": {
       "message": "Not connected to server."
     },
     "general_error": {
       "message": "General error {error}."
+    }
+  },
+  "issues": {
+    "twofa_required": {
+      "title": "Two-factor authentication required",
+      "description": "Fernportal requires two-factor authentication before this account may use the API. Enable 2FA in your portal account; your existing API key stays valid and works again immediately."
+    },
+    "ip_not_allowed": {
+      "title": "IP address not allowed",
+      "description": "The API key restricts access to certain IP addresses and this Home Assistant host is not on that list. Adjust the IP allowlist of the key in Fernportal."
+    },
+    "api_access_disabled": {
+      "title": "API access disabled",
+      "description": "API access is disabled for this Fernportal account. Re-enable it under Profil → API-Zugänge; recovery happens automatically on the next successful poll."
     }
   }
 }

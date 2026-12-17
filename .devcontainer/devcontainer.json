@@ -35,11 +35,15 @@
     },
     "remoteUser": "vscode",
     "mounts": [
-        "type=bind,source=${localEnv:HOME}/.local/share/opencode/,target=/home/vscode/.local/share/opencode/",
-        "type=bind,source=${localEnv:HOME}/.local/state/opencode/,target=/home/vscode/.local/state/opencode/",
-        "type=bind,source=${localEnv:HOME}/.config/opencode/,target=/home/vscode/.config/opencode/"
+        "source=${localEnv:HOME}/.config/opencode,target=/home/vscode/.config-host/opencode,type=bind,readonly",
+        "source=xdg-data-project,target=/home/vscode/.local/share,type=volume",
+        "source=xdg-state-project,target=/home/vscode/.local/state,type=volume",
+        "source=xdg-cache-project,target=/home/vscode/.cache,type=volume"
     ],
     "remoteEnv": {
-        "PATH": "${containerEnv:PATH}:/home/vscode/.local/bin"
+        "XDG_CONFIG_HOME": "/home/vscode/.config-host",
+        "XDG_DATA_HOME": "/home/vscode/.local/share",
+        "XDG_STATE_HOME": "/home/vscode/.local/state",
+        "XDG_CACHE_HOME": "/home/vscode/.cache"
     }
 }

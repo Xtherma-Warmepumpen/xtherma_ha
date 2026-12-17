@@ -20,7 +20,7 @@ except ImportError:
     # in async_setup_entry when a Modbus entry is set up.
     async_get_unit = None
 
-from homeassistant.config_entries import ConfigEntryNotReady
+from homeassistant.config_entries import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.const import (
     CONF_ADDRESS,
     CONF_API_KEY,
@@ -36,15 +36,21 @@ from .const import (
     CONF_CONNECTION,
     CONF_CONNECTION_RESTAPI,
     CONF_DETECT_EMPTY_MODBUS_DATA,
+    CONF_REST_API_VERSION,
     CONF_SERIAL_NUMBER,
     DOMAIN,
     FERNPORTAL_URL,
+    FERNPORTAL_URL_V2,
     MANUFACTURER,
+    MINOR_VERSION,
+    REST_API_VERSION_1,
+    REST_API_VERSION_2,
     VERSION,
 )
 from .coordinator import XthermaDataUpdateCoordinator
 from .xtherma_client_modbus import XthermaClientModbus
 from .xtherma_client_rest import XthermaClientRest
+from .xtherma_client_rest_v2 import XthermaClientRestV2
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
@@ -52,6 +58,9 @@ if TYPE_CHECKING:
 type XthermaConfigEntry = ConfigEntry[XthermaData]
 
 _LOGGER = logging.getLogger(__name__)
+
+# user-facing reason of the v2 missing-key reauth trigger
+_MSG_REST_KEY_MISSING = "REST API v2 key is missing; reconfigure the entry to set it"
 
 _PLATFORMS = [
     Platform.BINARY_SENSOR,
@@ -82,13 +91,29 @@ async def async_setup_entry(
     # create API client connector
     connection = entry.data.get(CONF_CONNECTION, CONF_CONNECTION_RESTAPI)
     if connection == CONF_CONNECTION_RESTAPI:
-        api_key = entry.data[CONF_API_KEY]
-        client = XthermaClientRest(
-            url=FERNPORTAL_URL,
-            api_key=api_key,
-            serial_number=serial_number,
-            session=async_get_clientsession(hass),
-        )
+        rest_api_version = entry.data.get(CONF_REST_API_VERSION, REST_API_VERSION_1)
+        if rest_api_version == REST_API_VERSION_2:
+            # the key lives in plain entry.data like the v1 token; absence
+            # means the entry cannot poll until a key is set again (reauth) —
+            # the truthiness check also rejects "", which would poll with an
+            # empty bearer token and burn the portal's failed-attempt budget
+            # via the coordinator's general_error fallback
+            if not (api_key := entry.data.get(CONF_API_KEY)):
+                raise ConfigEntryAuthFailed(_MSG_REST_KEY_MISSING)
+            client = XthermaClientRestV2(
+                base_url=FERNPORTAL_URL_V2,
+                api_key=api_key,
+                serial_number=serial_number,
+                session=async_get_clientsession(hass),
+            )
+        else:
+            api_key = entry.data[CONF_API_KEY]
+            client = XthermaClientRest(
+                url=FERNPORTAL_URL,
+                api_key=api_key,
+                serial_number=serial_number,
+                session=async_get_clientsession(hass),
+            )
     else:
         host = entry.data[CONF_HOST]
         port = entry.data[CONF_PORT]
@@ -168,7 +193,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: XthermaConfigEntry) -> 
 
 
 async def async_migrate_entry(
-    _: HomeAssistant, config_entry: XthermaConfigEntry
+    hass: HomeAssistant, config_entry: XthermaConfigEntry
 ) -> bool:
     """Migrate config entry."""
     if config_entry.version > VERSION:
@@ -180,6 +205,20 @@ async def async_migrate_entry(
             "Migrating configuration from version %s.%s",
             config_entry.version,
             config_entry.minor_version,
+        )
+        data = config_entry.data
+        connection = data.get(CONF_CONNECTION, CONF_CONNECTION_RESTAPI)
+        if connection == CONF_CONNECTION_RESTAPI:
+            # stamp the stored REST version (the version is a stored
+            # property, never runtime sniffing); a Modbus entry must
+            # come out of the migration byte-identical, so the write is
+            # REST-only and never touches secrets (v1 key stays in entry.data)
+            data = {**data, CONF_REST_API_VERSION: REST_API_VERSION_1}
+        hass.config_entries.async_update_entry(
+            config_entry,
+            data=data,
+            version=VERSION,
+            minor_version=MINOR_VERSION,
         )
 
     return True
