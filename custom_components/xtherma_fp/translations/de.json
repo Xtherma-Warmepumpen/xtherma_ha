@@ -5,19 +5,26 @@
       "user": {
         "data": {
           "connection": "Welche Verbindung soll hergestellt werden?",
-          "serial_number": "Seriennummer (Fernportal Modul)",
           "name": "Name des Integrationseintrags"
         }
       },
       "rest_api": {
-        "description": "Zugangsdaten für das Fernportal",
+        "description": "Erstellen Sie im Fernportal (Profil → API-Zugänge) einen API-Key und fügen Sie ihn hier ein. Der Key benötigt den Scope devices:read.",
         "data": {
-          "api_key": "API Token"
+          "api_key": "API-Key (xth_…)"
+        }
+      },
+      "rest_device": {
+        "title": "Wärmepumpe auswählen",
+        "description": "Wählen Sie die Wärmepumpe, die dieser Eintrag über das Fernportal ausliest.{warning}{blocked}",
+        "data": {
+          "serial_number": "Gerät"
         }
       },
       "modbus_tcp": {
         "description": "Zugangsdaten für Modbus/TCP",
         "data": {
+          "serial_number": "Seriennummer (Fernportal Modul)",
           "host": "IP Addresse",
           "port": "Portnummer",
           "address": "Modbus Addresse"
@@ -28,7 +35,8 @@
         "description": "Verbindung zum Xtherma Gerät neu konfigurieren.",
         "data": {
           "serial_number": "Seriennummer (Fernportal Modul)",
-          "connection": "Verbindungstyp:"
+          "connection": "Verbindungstyp:",
+          "rest_api_version": "Fernportal-API-Version"
         }
       },
       "reconfigure_rest_api": {
@@ -36,6 +44,20 @@
         "description": "Zugangsdaten für das Fernportal neu konfigurieren.",
         "data": {
           "api_key": "API Token"
+        }
+      },
+      "reconfigure_rest_v2": {
+        "title": "Fernportal API v2 neu konfigurieren",
+        "description": "Geben Sie den im Fernportal (Profil → API-Zugänge) erstellten API-Key ein. Er wird validiert, bevor etwas geändert wird.",
+        "data": {
+          "api_key": "API-Key (xth_…)"
+        }
+      },
+      "reconfigure_rest_device": {
+        "title": "Wärmepumpe auswählen",
+        "description": "Wählen Sie die Wärmepumpe, die dieser Eintrag über das Fernportal ausliest.{warning}{blocked}",
+        "data": {
+          "serial_number": "Gerät"
         }
       },
       "reconfigure_modbus_tcp": {
@@ -46,6 +68,13 @@
           "port": "Portnummer",
           "address": "Modbus Addresse"
         }
+      },
+      "reauth_confirm": {
+        "title": "Fernportal-Zugang erneut anmelden",
+        "description": "Der API-Key funktioniert nicht mehr (abgelaufen, rotiert oder widerrufen). Fügen Sie den aktuellen Key aus dem Fernportal (Profil → API-Zugänge) ein, um fortzufahren.",
+        "data": {
+          "api_key": "API-Key (xth_…)"
+        }
       }
     },
     "error": {
@@ -54,11 +83,28 @@
       "timeout": "Keine Antwort",
       "cannot_connect": "Anmeldung am Fernportal nicht möglich",
       "cannot_connect_modbus": "Anmeldung am Modbus Server nicht möglich",
+      "invalid_key_format": "Ungültiges API-Key-Format — erwartet xth_xxxxxxxxxxxx_… (ein Fernportal-API-Key, nicht das alte Token)",
+      "invalid_credentials": "API-Key abgelehnt — Key prüfen oder im Fernportal neu erstellen.",
+      "key_dead": "Der API-Key ist abgelaufen oder widerrufen. Erstellen oder rotieren Sie ihn im Fernportal (Profil → API-Zugänge).",
+      "twofa_required": "Aktivieren Sie 2FA im Fernportal-Profil, um API-Zugriffe zu erlauben.",
+      "api_access_disabled": "Diesem Zugang fehlt die API-v2-Berechtigung (Fernportal: Profil → API-Zugänge).",
+      "ip_not_allowed": "Die IP-Adresse dieses HA-Hosts ist nicht in der IP-Liste des Keys.",
+      "insufficient_scope": "Der API-Key benötigt den Scope devices:read — erstellen Sie einen neuen Key mit diesem Scope.",
+      "no_devices": "Der API-Key sieht keine Geräte — prüfen Sie die Geräteauswahl im Fernportal.",
+      "device_not_found": "Gerät nicht gefunden — die Seriennummer existiert nicht oder ist für diesen Key verborgen.",
+      "device_blocked_consent": "Gerät blockiert: die Datenschutzzustimmung wurde im Fernportal nicht erteilt.",
+      "device_blocked_privacy": "Gerät blockiert: der Datenschutzmodus ist am Gerät aktiv.",
       "unknown": "Unbekannter Fehler"
     },
     "abort": {
       "reconfigure_successful": "Neukonfiguration erfolgreich.",
+      "reauth_successful": "Erneute Anmeldung erfolgreich.",
       "already_configured": "Ein Gerät mit derselben Seriennummer oder denselben Verbindungsparametern ist bereits konfiguriert."
+    },
+    "warning": {
+      "grace": "\n\nWarnung: dieser Key befindet sich in der Rotations-Übergangsfrist und funktioniert bald nicht mehr — rotieren Sie ihn im Fernportal (Profil → API-Zugänge).",
+      "expiring": "\n\nWarnung: dieser Key läuft bald ab — rotieren Sie ihn im Fernportal (Profil → API-Zugänge).",
+      "blocked_prefix": "Nicht wählbar (blockiert): "
     }
   },
   "selector": {
@@ -66,6 +112,12 @@
       "options": {
         "rest_api": "Fernportal REST API - Cloud",
         "modbus_tcp": "Modbus TCP - Lokal"
+      }
+    },
+    "rest_api_version": {
+      "options": {
+        "1": "Klassisch (v1)",
+        "2": "Neue API (v2)"
       }
     }
   },
@@ -439,11 +491,43 @@
     "rest_read_busy_error": {
       "message": "Daten zu häufig gelesen."
     },
+    "rest_auth_error": {
+      "message": "Der API-Schlüssel wurde abgelehnt ({code}). Erstellen Sie einen neuen Schlüssel in Fernportal und geben Sie ihn über Konfigurieren neu ein."
+    },
+    "rest_rate_limited_error": {
+      "message": "Zu viele Anfragen; das Ratenlimit der API ist erschöpft. Automatischer Wiederholungsversuch."
+    },
+    "rest_locked_out_error": {
+      "message": "Zu viele fehlgeschlagene Zugriffsversuche; der Zugriff ist vorübergehend gesperrt. Prüfen Sie den API-Schlüssel über Konfigurieren."
+    },
+    "device_blocked_error": {
+      "message": "Der Gerätezugriff ist in Fernportal gesperrt (Zustimmung oder Datenschutzmodus). Aktivieren Sie die Datenfreigabe für dieses Gerät in Ihrem Portal-Konto."
+    },
+    "rest_forbidden_error": {
+      "message": "API-Zugriff verweigert ({code}). Siehe Reparaturoption für Details."
+    },
+    "insufficient_scope_error": {
+      "message": "Der API-Schlüssel verfügt nicht über den erforderlichen Umfang (devices:read) für dieses Gerät."
+    },
     "not_connected_error": {
       "message": "Nicht mit dem Server verbunden."
     },
     "general_error": {
       "message": "General error {error}."
+    }
+  },
+  "issues": {
+    "twofa_required": {
+      "title": "Zwei-Faktor-Authentifizierung erforderlich",
+      "description": "Fernportal verlangt Zwei-Faktor-Authentifizierung, bevor dieses Konto die API nutzen darf. Aktivieren Sie 2FA in Ihrem Portal-Konto; Ihr vorhandener API-Schlüssel bleibt gültig und funktioniert sofort wieder."
+    },
+    "ip_not_allowed": {
+      "title": "IP-Adresse nicht erlaubt",
+      "description": "Der API-Schlüssel beschränkt den Zugriff auf bestimmte IP-Adressen und dieser Home-Assistant-Host steht nicht auf der Liste. Passen Sie die IP-Freigabeliste des Schlüssels in Fernportal an."
+    },
+    "api_access_disabled": {
+      "title": "API-Zugriff deaktiviert",
+      "description": "Der API-Zugriff ist für dieses Fernportal-Konto deaktiviert. Aktivieren Sie ihn unter Profil → API-Zugänge erneut; die Erholung erfolgt automatisch mit der nächsten erfolgreichen Abfrage."
     }
   }
 }
