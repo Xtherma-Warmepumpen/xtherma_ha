@@ -8,7 +8,7 @@ from homeassistant.helpers.entity_platform import EntityPlatform, async_get_plat
 from homeassistant.util.json import (
     JsonValueType,
 )
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     load_json_value_fixture,
 )
 

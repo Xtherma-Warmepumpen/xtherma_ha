@@ -1,15 +1,10 @@
 # Testing Frameworks
 #
-# pytest-homeassistant-custom-component pins its entire test stack with `==`
-# (pytest, pytest-asyncio, pytest-timeout, syrupy, homeassistant, ...), so
-# restating those versions here only duplicates the harness pin. Worse, a lone
-# bump of one of them is unsatisfiable — dependabot rewrites single lines in
-# requirements files without re-resolving them, so it keeps opening PRs that
-# `pip install -r requirements.txt -r dev-requirements.txt` rejects. They are
-# therefore taken transitively from the harness; run `pip freeze` when the
-# exact verified set must be recorded. Bumping the harness pin must bump
-# `homeassistant` (requirements.txt) in the same change: it is pinned exactly.
-pytest-homeassistant-custom-component==0.13.373
+# Keep this version aligned with homeassistant in requirements.txt. The official
+# Home Assistant test package provides the custom integration fixtures and the
+# bluetooth extra supplies dependencies used by its session-wide fixtures.
+pytest-homeassistant[bluetooth]==2026.12.3
+pytest-timeout==2.4.0
 
 # Code Quality and Utilities
 ruff==0.17.7

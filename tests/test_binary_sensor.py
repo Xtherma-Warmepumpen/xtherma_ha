@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.const import Platform
-from pytest_homeassistant_custom_component.common import snapshot_platform
+from pytest_homeassistant.common import snapshot_platform
 
 from tests.conftest import init_integration, init_modbus_integration
 from tests.helpers import (

@@ -2,9 +2,8 @@
 # See also CI workflow for testing version matrices
 
 # Home Assistant core dependencies
-# Move only together with pytest-homeassistant-custom-component in
-# dev-requirements.txt, which pins homeassistant with `==` as well.
-homeassistant==2026.10.2
+# Keep aligned with pytest-homeassistant in dev-requirements.txt.
+homeassistant==2026.12.3
 
 # need to specify this or HA won't start up correctly
 bleak==3.1.0

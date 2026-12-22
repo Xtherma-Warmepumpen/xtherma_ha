@@ -14,7 +14,7 @@ from homeassistant.const import (
 )
 from homeassistant.exceptions import HomeAssistantError
 from modbus_connection import ModbusConnectionError
-from pytest_homeassistant_custom_component.common import snapshot_platform
+from pytest_homeassistant.common import snapshot_platform
 
 from custom_components.xtherma_fp.pytherma.exceptions import (
     XthermaNotConnectedError,

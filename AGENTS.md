@@ -1,6 +1,6 @@
 # Agent Guide — Xtherma HA integration
 
-Xtherma heatpump integration for Home Assistant (Python $\ge3.13$, HA `2026.9.x`). Two transports: **REST** (Fernportal, read-only) and **Modbus/TCP** (read+write).
+Xtherma heatpump integration for Home Assistant. Two transports: **REST** (Fernportal, read-only) and **Modbus/TCP** (read+write).
 
 ## Rules
 

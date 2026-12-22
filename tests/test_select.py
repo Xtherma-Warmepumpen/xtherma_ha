@@ -6,7 +6,7 @@ import pytest
 from homeassistant.components.select import DOMAIN, SERVICE_SELECT_OPTION
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_OPTION, STATE_UNKNOWN, Platform
 from homeassistant.exceptions import HomeAssistantError
-from pytest_homeassistant_custom_component.common import snapshot_platform
+from pytest_homeassistant.common import snapshot_platform
 
 from custom_components.xtherma_fp.xtherma_client_common import XthermaReadOnlyError
 from tests.conftest import MockModbusParam

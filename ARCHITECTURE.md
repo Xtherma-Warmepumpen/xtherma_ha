@@ -63,12 +63,12 @@ Document the major directories and their responsibilities.
     - `pytherma` (vendored device library at `custom_components/xtherma_fp/pytherma/`; version `0.2.0`).
     - `modbus-connection` (`>=4.10.0,<5`; HA core pins `==4.10.0`, production backend tmodbus).
 - **External**:
-    - Home Assistant Core (`2026.10.x`, pinned in `requirements.txt`; test harness `pytest-homeassistant-custom-component` pins it in lockstep).
+    - Home Assistant Core (`2026.11.0`, pinned in `requirements.txt` and kept aligned with `pytest-homeassistant` in `dev-requirements.txt`).
     - `asyncio` (Standard Library).
 
 ## Testing Architecture
 
-- **Framework**: `pytest` + `pytest-asyncio` on `pytest-homeassistant-custom-component`; snapshots via `syrupy` with `HomeAssistantSnapshotExtension`.
+- **Framework**: `pytest` + `pytest-asyncio` on Home Assistant's official `pytest-homeassistant[bluetooth]` package; snapshots via `syrupy` with `HomeAssistantSnapshotExtension`.
 - **Layout** (`tests/`): `conftest.py` (fixtures), `helpers.py` (register injection + platform helpers), `const.py` (mock credentials), `fixtures/` (REST JSON payloads), `snapshots/` (syrupy `.ambr` baselines).
 - **Transport mocking** (fully offline): REST via `aioclient_mock` (`mock_rest_api_client`); Modbus by patching the unit factory (`custom_components.xtherma_fp.async_get_unit`) with the library's in-memory `FakeUnit` (`mock_modbus_tcp_client`); integration lifecycles through `init_integration` / `init_modbus_integration`.
 - **Test surface**: per platform (`sensor`, `binary_sensor`, `switch`, `number`, `select`), `config_flow`, coordinator/register mapping (`test_pytherma.py`), descriptor and translation consistency, common client logic.
