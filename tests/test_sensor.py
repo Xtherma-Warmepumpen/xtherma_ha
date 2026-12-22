@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.const import STATE_UNKNOWN, Platform
-from pytest_homeassistant_custom_component.common import snapshot_platform
+from pytest_homeassistant.common import snapshot_platform
 
 from tests.conftest import MockModbusParam
 from tests.helpers import provide_modbus_data, provide_rest_data, set_modbus_register

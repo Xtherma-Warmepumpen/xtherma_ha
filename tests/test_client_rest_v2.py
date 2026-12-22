@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 from homeassistant.helpers import aiohttp_client
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     load_json_value_fixture,
 )
 

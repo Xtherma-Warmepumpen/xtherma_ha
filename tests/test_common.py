@@ -2,7 +2,7 @@
 
 import pytest
 from homeassistant.helpers.entity import EntityDescription
-from pytest_homeassistant_custom_component.common import load_json_value_fixture
+from pytest_homeassistant.common import load_json_value_fixture
 
 from custom_components.xtherma_fp.const import (
     KEY_ENTRY_INPUT_FACTOR,
