@@ -3,7 +3,7 @@
 # Keep this version aligned with homeassistant in requirements.txt. The official
 # Home Assistant test package provides the custom integration fixtures and the
 # bluetooth extra supplies dependencies used by its session-wide fixtures.
-pytest-homeassistant[bluetooth]==2026.12.3
+pytest-homeassistant[bluetooth]==2026.12.4
 pytest-timeout==2.4.0
 
 # Code Quality and Utilities

@@ -3,7 +3,7 @@
 
 # Home Assistant core dependencies
 # Keep aligned with pytest-homeassistant in dev-requirements.txt.
-homeassistant==2026.12.3
+homeassistant==2026.12.4
 
 # need to specify this or HA won't start up correctly
 bleak==3.1.0
